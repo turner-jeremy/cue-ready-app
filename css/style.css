@@ -85,7 +85,7 @@ strong { font-weight: 700; }
 }
 .hero .wrap { position: relative; z-index: 1; }
 .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 44px; }
-.brand .logo { width: 34px; height: 34px; filter: drop-shadow(0 4px 12px rgba(27, 163, 214, 0.35)); }
+.brand .logo { width: 42px; height: 42px; filter: drop-shadow(0 4px 12px rgba(27, 163, 214, 0.35)); }
 .wordmark { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; }
 .hero h1 {
   margin: 0;
