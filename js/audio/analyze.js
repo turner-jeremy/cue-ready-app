@@ -91,7 +91,7 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
   const kbps = duration > 0 ? (fileSize * 8) / duration / 1000 : 0;
   if (lossy) {
     const rate = `(${codec}, about ${Math.round(kbps)} kbps)`;
-    if (kbps < 128) add('bad', 'Low-quality copy', `This looks like a low-quality download, for example from YouTube. You can still send it, but a better copy (bought from iTunes or Apple Music, or a WAV or AIFF file) will sound much better in the theatre. ${rate}`);
+    if (kbps < 128) add('bad', 'Low-quality copy', `This looks like a low-quality download, for example from YouTube. You can still send it, but a better copy (bought from iTunes or Apple Music, or a WAV or AIFF file) will sound much better. ${rate}`);
     else if (kbps < 192) add('warn', 'Medium-quality copy', `Fine to send. A higher-quality copy would sound a little better. ${rate}`);
     else add('ok', 'Good-quality copy', rate);
   } else if (codec !== 'Unknown') {
