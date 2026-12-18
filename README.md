@@ -16,15 +16,19 @@ Everything runs in the browser. Audio is never uploaded by the page, and there's
 
 Edit [`js/config.js`](js/config.js):
 
-- `uploadUrl`: the OneDrive **Request files** link. When set, each file gets a **Send to Mr Turner** button that downloads the finished file and shows a step to open the upload page. Leave it empty to hide the button.
-- `recipientName`: the name on that button.
+- `uploadUrl`: optional. Off (empty) on the public site. Set it to an upload page, such as a OneDrive **Request files** link, to add a **Send to …** button that downloads the finished file and then opens the upload page. Useful for an internal version for one school or production.
+- `recipientName`: the name on that button (e.g. "Mr Turner").
 - `defaults`: loudness target, peak ceiling, format, bit depth, sample rate, silence threshold and default fade lengths.
 
 Users can override the defaults under **Technician settings** (saved in their browser only).
 
-### Making a OneDrive "Request files" link
+### Making a OneDrive "Request files" link (for an internal version)
 
 In OneDrive (web), create a folder, select it, choose **Request files**, and copy the link. People with the link can upload into the folder but can't see what's in it.
+
+## Fonts
+
+Headings use **Big Shoulders Display**; everything else uses **Atkinson Hyperlegible**, designed by the Braille Institute for readability. Both are self-hosted from `fonts/` under the SIL Open Font License, so the page makes no requests to third-party font services.
 
 ## Hosting (GitHub Pages)
 

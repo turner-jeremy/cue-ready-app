@@ -183,6 +183,8 @@ function buildCard(item) {
   $('.in-title', el).value = item.title;
   $('.send', el).textContent = `Send to ${CONFIG.recipientName}`;
   $('.send', el).hidden = !CONFIG.uploadUrl;
+  // Without a send option, Download is the main action.
+  if (!CONFIG.uploadUrl) $('.download', el).classList.add('primary');
   $('.download', el).textContent = `Download ${settings.format.toUpperCase()}`;
 
   $('.in-group', el).addEventListener('input', (e) => { item.group = e.target.value; updateOutputName(item); });

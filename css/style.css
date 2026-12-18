@@ -1,8 +1,21 @@
+/* Headings: Big Shoulders Display (theatre-poster capitals). Body: Atkinson Hyperlegible
+   (designed by the Braille Institute for readability). Both SIL Open Font License, self-hosted. */
 @font-face {
-  font-family: 'Montserrat';
-  src: url('../fonts/montserrat-latin-variable.woff2') format('woff2');
+  font-family: 'Big Shoulders Display';
+  src: url('../fonts/big-shoulders-display-latin-variable.woff2') format('woff2');
   font-weight: 100 900;
-  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../fonts/atkinson-hyperlegible-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  src: url('../fonts/atkinson-hyperlegible-latin-700.woff2') format('woff2');
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -40,6 +53,7 @@
   --playhead: #1c1238;
   --dim: rgba(246, 244, 252, 0.6);
 
+  --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --radius: 16px;
   --shadow: 0 1px 2px rgba(28, 18, 56, 0.06), 0 8px 24px -8px rgba(47, 31, 92, 0.16);
   color-scheme: light;
@@ -49,8 +63,8 @@
 [hidden] { display: none !important; }
 body {
   margin: 0;
-  font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 15.5px;
+  font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
   line-height: 1.55;
   background: var(--mist);
   color: var(--ink);
@@ -58,7 +72,7 @@ body {
 }
 .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
 .muted { color: var(--muted); }
-small { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+small { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
 strong { font-weight: 700; }
 
 /* ---------- Hero ---------- */
@@ -86,13 +100,15 @@ strong { font-weight: 700; }
 .hero .wrap { position: relative; z-index: 1; }
 .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 44px; }
 .brand .logo { width: 42px; height: 42px; filter: drop-shadow(0 4px 12px rgba(27, 163, 214, 0.35)); }
-.wordmark { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.02em; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 1.6rem; letter-spacing: 0.04em; text-transform: uppercase; }
 .hero h1 {
   margin: 0;
+  font-family: var(--display);
   font-weight: 800;
-  font-size: clamp(2rem, 5vw, 3.1rem);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  font-size: clamp(2.8rem, 7vw, 4.6rem);
+  line-height: 0.98;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
 }
 .hero .hl {
   background: linear-gradient(90deg, #6fd0f5, var(--lilac));
@@ -118,7 +134,7 @@ strong { font-weight: 700; }
 .num {
   flex: none; display: grid; place-items: center;
   width: 28px; height: 28px; border-radius: 50%;
-  background: var(--cerulean-bright); color: #fff; font-weight: 800; font-size: 0.85rem;
+  background: var(--cerulean-bright); color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.05rem;
 }
 
 /* ---------- Upload ---------- */
@@ -134,7 +150,7 @@ strong { font-weight: 700; }
 
 .field { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 700; align-content: start; }
 .field input, .field select {
-  font: inherit; font-weight: 500; font-size: 0.95rem;
+  font: inherit; font-weight: 400; font-size: 0.95rem;
   padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px;
   background: #fff; color: var(--ink); width: 100%;
   transition: border-color .15s, box-shadow .15s;
@@ -167,7 +183,7 @@ strong { font-weight: 700; }
 }
 .drop-icon svg { width: 24px; height: 24px; }
 .drop p { margin: 2px 0; }
-.drop-title { font-weight: 800; font-size: 1.1rem; }
+.drop-title { font-family: var(--display); font-weight: 800; font-size: 1.75rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; }
 .link { color: var(--cerulean); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- Buttons ---------- */
@@ -218,10 +234,10 @@ strong { font-weight: 700; }
 .card-head { display: flex; align-items: center; gap: 14px; }
 .card-title { flex: 1; min-width: 0; }
 .card-title h2 { font-size: 1.02rem; font-weight: 700; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-title .meta { margin: 0; font-size: 0.8rem; font-weight: 500; }
+.card-title .meta { margin: 0; font-size: 0.8rem; font-weight: 400; }
 
 .badge {
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   padding: 5px 11px; border-radius: 99px; background: var(--lavender); color: var(--violet); white-space: nowrap;
 }
 .badge.ok, .badge.info { background: var(--sky); color: var(--cerulean-dark); }
@@ -230,10 +246,10 @@ strong { font-weight: 700; }
 
 .progress { height: 4px; background: var(--lavender); border-radius: 2px; margin: 14px 0 0; overflow: hidden; }
 .progress .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--violet), var(--cerulean-bright)); transition: width .25s; }
-.error { color: var(--bad); background: var(--bad-bg); padding: 10px 14px; border-radius: 10px; margin: 14px 0 0; font-weight: 500; }
+.error { color: var(--bad); background: var(--bad-bg); padding: 10px 14px; border-radius: 10px; margin: 14px 0 0; font-weight: 400; }
 
 .names { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
-.out-name { margin: 10px 0 16px; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.out-name { margin: 10px 0 16px; font-size: 0.85rem; color: var(--muted); font-weight: 400; }
 .out-name code {
   font-family: inherit; font-weight: 700; color: var(--plum);
   background: var(--lavender); padding: 3px 9px; border-radius: 6px; word-break: break-all;
@@ -246,9 +262,9 @@ strong { font-weight: 700; }
   border-radius: 12px; cursor: pointer; touch-action: none;
 }
 .trim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; font-size: 0.85rem; }
-.time { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+.time { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 400; }
 .time input {
-  font: inherit; font-weight: 600; width: 5.4em; padding: 5px 7px;
+  font: inherit; font-weight: 400; width: 5.4em; padding: 5px 7px;
   border: 1.5px solid var(--line); border-radius: 8px; color: var(--ink);
 }
 .time input[type=number] { width: 4em; }
@@ -258,7 +274,7 @@ strong { font-weight: 700; }
 .checks summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--plum); }
 .checks summary::marker { color: var(--lilac); }
 .checks ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-.checks li { padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 500; }
+.checks li { padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 400; }
 .checks li strong { display: block; font-size: 0.9rem; }
 .checks li.ok, .checks li.info { background: var(--mist); color: var(--muted); }
 .checks li.ok strong, .checks li.info strong { color: var(--ink); }
@@ -268,7 +284,7 @@ strong { font-weight: 700; }
 .checks li.bad strong { color: var(--bad); }
 
 .card-actions { display: flex; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-.card-actions .result { margin: 0 auto 0 0; font-size: 0.85rem; font-weight: 600; color: var(--cerulean-dark); }
+.card-actions .result { margin: 0 auto 0 0; font-size: 0.85rem; font-weight: 400; color: var(--cerulean-dark); }
 
 /* ---------- Batch bar ---------- */
 .batch-bar {
@@ -301,12 +317,12 @@ strong { font-weight: 700; }
   box-shadow: 0 30px 80px rgba(28, 18, 56, 0.35); color: var(--ink); font-family: inherit;
 }
 .dialog::backdrop { background: rgba(28, 18, 56, 0.55); backdrop-filter: blur(3px); }
-.dialog h2 { margin: 0 0 8px; font-weight: 800; letter-spacing: -0.01em; }
+.dialog h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: 2rem; text-transform: uppercase; letter-spacing: 0.02em; }
 .dialog ol { padding-left: 1.2em; display: grid; gap: 10px; }
 .dialog .actions { justify-content: flex-end; margin-top: 20px; }
 .dialog #send-link { background: var(--violet); border-color: var(--violet); }
 
-.site-footer { padding: 28px 0 44px; font-size: 0.78rem; text-align: center; color: #8f88aa; font-weight: 500; }
+.site-footer { padding: 28px 0 44px; font-size: 0.78rem; text-align: center; color: #8f88aa; font-weight: 400; }
 body:not(.can-send) .send-only { display: none; }
 
 @media (max-width: 760px) {
