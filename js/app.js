@@ -690,9 +690,9 @@ $('#zip-all').addEventListener('click', async () => {
         item.analysis.checks.filter((c) => c.level === 'warn' || c.level === 'bad').map((c) => c.label).join('; ')]);
     }
     if (!files.length) return;
-    files.push({ name: 'Cue Ready report.csv', data: new TextEncoder().encode('\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n')) });
+    files.push({ name: 'Reel report.csv', data: new TextEncoder().encode('\ufeff' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n')) });
     const event = cleanPart($('#event').value);
-    saveBlob(new Blob(buildZip(files), { type: 'application/zip' }), `${event || 'Cue Ready'} audio.zip`);
+    saveBlob(new Blob(buildZip(files), { type: 'application/zip' }), `${event || 'Reel'} audio.zip`);
   } catch (err) {
     alert(err.message);
   } finally {

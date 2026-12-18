@@ -118,7 +118,7 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
   // --- Clipping ---
   const clipRuns = channels.reduce((a, ch) => a + countClipRuns(ch), 0);
   const perMin = clipRuns / Math.max(duration / 60, 1 / 60);
-  if (clipRuns > 50 && perMin > 5) add('warn', 'Distorted in places', `The recording itself crackles or distorts in places, and Cue Ready can't fix that. You can still send it; if you can find a cleaner copy, use that instead. (${clipRuns} clipped sections)`);
+  if (clipRuns > 50 && perMin > 5) add('warn', 'Distorted in places', `The recording itself crackles or distorts in places, and Reel can't fix that. You can still send it; if you can find a cleaner copy, use that instead. (${clipRuns} clipped sections)`);
   else if (clipRuns > 0) add('info', 'Tiny bit of distortion', `Probably impossible to hear. Nothing to do. (${clipRuns} clipped section${clipRuns === 1 ? '' : 's'})`);
 
   // --- Channels ---
@@ -160,7 +160,7 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
   }
 
   // --- Levels ---
-  if (loudness.integrated < -40) add('warn', 'Very quiet recording', `Cue Ready will turn it up, but you may hear background hiss. Fine to send. (${fmtDb(loudness.integrated, 'LUFS')})`);
+  if (loudness.integrated < -40) add('warn', 'Very quiet recording', `Reel will turn it up, but you may hear background hiss. Fine to send. (${fmtDb(loudness.integrated, 'LUFS')})`);
   if (loudness.range > 20) add('info', 'Big quiet and loud parts', `The quiet parts will stay much quieter than the loud parts. Nothing to do. (loudness range ${loudness.range.toFixed(0)} LU)`);
 
   // --- Silence ---
