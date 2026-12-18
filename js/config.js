@@ -3,7 +3,7 @@ export const CONFIG = {
   // Optional "Send to" button. Set this to an upload page (for example a OneDrive
   // "Request files" link) to add a "Send to <recipientName>" button to each file.
   // Leave it empty for a general public tool: the button and its wording disappear.
-  uploadUrl: '',
+  uploadUrl: 'https://plcperth-my.sharepoint.com/:f:/g/personal/jeremy_turner_plc_wa_edu_au/IgCSxmqSrjEoSoDLD4bG3vBpAXA5lS2Mw6cF91FlnC4dAUk',
   // Name shown on the send button: "Send to Mr Turner".
   recipientName: 'Mr Turner',
 
