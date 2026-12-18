@@ -1,5 +1,5 @@
 {
-  "name": "cue-ready",
+  "name": "reel",
   "private": true,
   "type": "module",
   "description": "Browser tool that checks, trims, loudness-normalises and renames show audio for QLab.",

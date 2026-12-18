@@ -1,6 +1,8 @@
-# Cue Ready
+# Reel
 
-A web page that gets performance music show-ready for QLab. Students and staff drop in their audio, and Cue Ready:
+PLC Perth's music prep tool, named for the Scottish dance (and a reel of tape). It was first built as "Cue Ready".
+
+A web page that gets performance music show-ready for QLab. Students and staff drop in their audio, and Reel:
 
 1. **Checks quality**: flags low-bitrate downloads, muffled/phone-quality audio, clipping, a silent channel, out-of-phase stereo, low sample rates and silent files.
 2. **Trims silence** from the start and end. The waveform has draggable start/end handles; moving the end in adds a fade-out (3 s by default, editable).
@@ -8,7 +10,7 @@ A web page that gets performance music show-ready for QLab. Students and staff d
 4. **Converts** to **WAV, 48 kHz, 24-bit, stereo** (AIFF / 44.1 kHz / 16-bit available in Technician settings).
 5. **Renames** to `Event-Group-Track Title.wav`.
 
-Batch mode: add many files and use **Download all (.zip)**. The ZIP includes `Cue Ready report.csv` with before/after loudness, peaks and any quality notes.
+Batch mode: add many files and use **Download all songs**. The ZIP includes `Reel report.csv` with before/after loudness, peaks and any quality notes.
 
 Everything runs in the browser. Audio is never uploaded by the page, and there's no server to run or pay for.
 
@@ -28,7 +30,7 @@ In OneDrive (web), create a folder, select it, choose **Request files**, and cop
 
 ## Branding
 
-The look follows the **PLC Perth Brand Guidelines** (2024, v1.1): PLC Navy, Blue and Green from the brand palette, Ice Blue and Beige as secondary tints, and the reversed PLC logo top left on Navy (`img/plc-logo-reversed.png`, the brand's own artwork; don't recolour or redraw it). Type is **Montserrat**, the brand's approved alternative to Italian Plate No2 Exp, self-hosted from `fonts/` under the SIL Open Font License, so the page makes no requests to third-party font services. Cue Ready is for internal PLC use.
+The look follows the **PLC Perth Brand Guidelines** (2024, v1.1): PLC Navy, Blue and Green from the brand palette, Ice Blue and Beige as secondary tints, and the reversed PLC logo top left on Navy (`img/plc-logo-reversed.png`, the brand's own artwork; don't recolour or redraw it). Type is **Montserrat**, the brand's approved alternative to Italian Plate No2 Exp, self-hosted from `fonts/` under the SIL Open Font License, so the page makes no requests to third-party font services. Reel is for internal PLC use.
 
 ## Hosting (GitHub Pages)
 
