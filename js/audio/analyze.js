@@ -90,41 +90,41 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
   const lossy = LOSSY.has(codec);
   const kbps = duration > 0 ? (fileSize * 8) / duration / 1000 : 0;
   if (lossy) {
-    const rate = `${codec}, about ${Math.round(kbps)} kbps`;
-    if (kbps < 128) add('bad', 'Low quality file', `${rate}. This will sound noticeably worse on a big system. Ask for a better copy (WAV, AIFF or a 256–320 kbps download) if possible.`);
-    else if (kbps < 192) add('warn', 'Compressed file', `${rate}. Usable, but a higher quality copy would sound better.`);
-    else add('ok', 'Compressed file, good bitrate', `${rate}.`);
+    const rate = `(${codec}, about ${Math.round(kbps)} kbps)`;
+    if (kbps < 128) add('bad', 'Low-quality copy', `This looks like a low-quality download, for example from YouTube. You can still send it, but a better copy (bought from iTunes or Apple Music, or a WAV or AIFF file) will sound much better in the theatre. ${rate}`);
+    else if (kbps < 192) add('warn', 'Medium-quality copy', `Fine to send. A higher-quality copy would sound a little better. ${rate}`);
+    else add('ok', 'Good-quality copy', rate);
   } else if (codec !== 'Unknown') {
-    add('ok', 'Lossless source', `${codec}${probe.bitDepth ? `, ${probe.bitDepth}-bit` : ''}${probe.sampleRate ? `, ${(probe.sampleRate / 1000).toFixed(1)} kHz` : ''}.`);
+    add('ok', 'Top-quality copy', `${codec}${probe.bitDepth ? `, ${probe.bitDepth}-bit` : ''}${probe.sampleRate ? `, ${(probe.sampleRate / 1000).toFixed(1)} kHz` : ''}.`);
   } else {
-    add('info', 'Unrecognised format', 'The browser could decode it, but the format could not be identified.');
+    add('info', 'Unusual file type', 'It plays fine, so this is nothing to worry about.');
   }
   if (probe.sampleRate && probe.sampleRate < 44100) {
-    add('warn', 'Low sample rate', `${(probe.sampleRate / 1000).toFixed(1)} kHz source. Expect reduced clarity.`);
+    add('warn', 'Lower-quality recording', `Fine to send, but it may sound less clear. (${(probe.sampleRate / 1000).toFixed(1)} kHz)`);
   }
   if (probe.bitDepth && probe.bitDepth < 16) {
-    add('warn', 'Low bit depth', `${probe.bitDepth}-bit source. Expect hiss.`);
+    add('warn', 'Lower-quality recording', `Fine to send, but you may hear some hiss. (${probe.bitDepth}-bit)`);
   }
 
   if (silent) {
-    add('bad', 'No audio found', 'The file appears to be silent.');
+    add('bad', 'No sound found', "This file is silent, so it can't be sent. Check you picked the right file.");
     return { duration, channels: channels.length, loudness, truePeak, content, checks, silent };
   }
 
   // --- Length ---
-  if (duration < 3) add('warn', 'Very short', `Only ${duration.toFixed(1)} s long.`);
+  if (duration < 3) add('warn', 'Very short', `Only ${duration.toFixed(1)} seconds long. Is this the right file?`);
   if (duration > 15 * 60) add('info', 'Long file', `${Math.round(duration / 60)} minutes long. Is this the right file?`);
 
   // --- Clipping ---
   const clipRuns = channels.reduce((a, ch) => a + countClipRuns(ch), 0);
   const perMin = clipRuns / Math.max(duration / 60, 1 / 60);
-  if (clipRuns > 50 && perMin > 5) add('warn', 'Distortion (clipping)', `${clipRuns} clipped sections found. The source was recorded or mastered too hot. This can't be fully repaired.`);
-  else if (clipRuns > 0) add('info', 'Minor clipping', `${clipRuns} clipped section${clipRuns === 1 ? '' : 's'}. Probably inaudible.`);
+  if (clipRuns > 50 && perMin > 5) add('warn', 'Distorted in places', `The recording itself crackles or distorts in places, and Cue Ready can't fix that. You can still send it; if you can find a cleaner copy, use that instead. (${clipRuns} clipped sections)`);
+  else if (clipRuns > 0) add('info', 'Tiny bit of distortion', `Probably impossible to hear. Nothing to do. (${clipRuns} clipped section${clipRuns === 1 ? '' : 's'})`);
 
   // --- Channels ---
   let channelNote = null;
   if (channels.length === 1) {
-    add('info', 'Mono file', 'Will be output as stereo (same audio both sides).');
+    add('info', 'Mono file', 'Fixed automatically: it will play from both speakers. Nothing to do.');
   } else if (channels.length >= 2) {
     const [L, R] = channels;
     const lr = db(rms(L, content.start, content.end));
@@ -132,16 +132,16 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
     if (lr < -70 && rr > -50) channelNote = 'leftSilent';
     else if (rr < -70 && lr > -50) channelNote = 'rightSilent';
     if (channelNote) {
-      add('warn', `${channelNote === 'leftSilent' ? 'Left' : 'Right'} channel is silent`, 'Fixed: the other side is copied across so it plays from both speakers.');
+      add('warn', `${channelNote === 'leftSilent' ? 'Left' : 'Right'} channel is silent`, 'Fixed automatically: it will now play from both speakers. Nothing to do.');
     } else {
       const corr = correlation(L, R, content.start, content.end);
       if (corr < -0.7) {
         channelNote = 'invertRight';
-        add('warn', 'Channels out of phase', 'Left and right cancel each other on a mono system (audio would sound thin or vanish). Fixed by flipping the right channel.');
+        add('warn', 'Channels out of phase', 'Left and right were cancelling each other out, which can make music vanish on some speakers. Fixed automatically. Nothing to do.');
       } else if (corr < -0.2) {
-        add('warn', 'Partly out of phase', 'Stereo image is unusual and may sound thin on a mono speaker system. Listen before the show.');
+        add('warn', 'Might sound thin', 'This may sound a bit thin on some speakers. Fine to send; the sound team will check it.');
       } else if (corr > 0.9995) {
-        add('info', 'Mono recording', 'Both channels are identical.');
+        add('info', 'Mono recording', 'Left and right are the same. Nothing to do.');
       }
     }
     if (channels.length > 2) add('info', `${channels.length}-channel file`, 'Will be mixed down to stereo.');
@@ -149,24 +149,24 @@ export function analyzeSource(channels, fs, probe, fileSize, thresholdDb) {
 
   // --- DC offset ---
   const dc = Math.max(...channels.map((ch) => Math.abs(mean(ch))));
-  if (dc > 0.005) add('info', 'DC offset', `Offset of ${(dc * 100).toFixed(1)} % removed.`);
+  if (dc > 0.005) add('info', 'Small fault removed', `Fixed automatically. Nothing to do. (DC offset ${(dc * 100).toFixed(1)} %)`);
 
   // --- Bandwidth ---
   const bandwidth = estimateBandwidth(channels, fs, content.start, content.end);
   if (bandwidth != null) {
     const khz = (bandwidth / 1000).toFixed(1);
-    if (bandwidth < 11000) add('bad', 'Very dull / muffled', `Almost nothing above ${khz} kHz. This sounds like a phone, video call or very low quality recording.`);
-    else if (bandwidth < 15500) add('warn', 'Dull sound', `Nothing above about ${khz} kHz. Typical of a low quality MP3 or a ripped video. A better copy would sound brighter.`);
+    if (bandwidth < 11000) add('bad', 'Sounds muffled', `This sounds like it was recorded on a phone or taken from a video. You can still send it, but a proper copy of the song will sound much better. (nothing above ${khz} kHz)`);
+    else if (bandwidth < 15500) add('warn', 'Sounds a bit dull', `Typical of a low-quality download. Fine to send; a better copy would sound brighter. (nothing above about ${khz} kHz)`);
   }
 
   // --- Levels ---
-  if (loudness.integrated < -40) add('warn', 'Very quiet source', `${fmtDb(loudness.integrated, 'LUFS')}. Raising it this much will also raise any background hiss.`);
-  if (loudness.range > 20) add('info', 'Very dynamic', `Loudness range ${loudness.range.toFixed(0)} LU: quiet parts will stay much quieter than loud parts.`);
+  if (loudness.integrated < -40) add('warn', 'Very quiet recording', `Cue Ready will turn it up, but you may hear background hiss. Fine to send. (${fmtDb(loudness.integrated, 'LUFS')})`);
+  if (loudness.range > 20) add('info', 'Big quiet and loud parts', `The quiet parts will stay much quieter than the loud parts. Nothing to do. (loudness range ${loudness.range.toFixed(0)} LU)`);
 
   // --- Silence ---
   const lead = content.start / fs, tail = (n - content.end) / fs;
   if (lead > 0.5 || tail > 0.5) {
-    add('info', 'Silence at start/end', `${lead.toFixed(1)} s at the start and ${tail.toFixed(1)} s at the end will be trimmed.`);
+    add('info', 'Silence trimmed', `${lead.toFixed(1)} seconds at the start and ${tail.toFixed(1)} seconds at the end will be cut off. Nothing to do.`);
   }
 
   return { duration, channels: channels.length, loudness, truePeak, content, checks, channelNote, dc, bandwidth, clipRuns, kbps, silent };

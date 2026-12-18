@@ -19,9 +19,9 @@
       <p class="subhead">Show-ready music, <span class="hl">without the fuss.</span></p>
       <p class="tagline">For PLC performances: your music checked, trimmed, levelled and named<span class="send-only">, then sent to <span class="recipient"></span></span>. Your files never leave your device until you send them.</p>
       <ol class="steps" aria-label="How it works">
-        <li><span class="num">1</span><span><strong>Add your music</strong>MP3, M4A, WAV, AIFF, FLAC or a video</span></li>
-        <li><span class="num">2</span><span><strong>Name it &amp; trim it</strong>Check where it starts and ends</span></li>
-        <li><span class="num">3</span><span><strong>Download<span class="send-only"> or send</span></strong>Ready for QLab or any player<span class="send-only">, or straight to <span class="recipient"></span></span></span></li>
+        <li><span class="num">1</span><span><strong>Add your music</strong>Any song file, or even a video</span></li>
+        <li><span class="num">2</span><span><strong>Name it</strong>Type who's performing and the song name</span></li>
+        <li><span class="num">3</span><span><strong><span class="send-only">Send it</span><span class="download-only">Download it</span></strong><span class="send-only">Straight to <span class="recipient"></span>, ready for the show</span><span class="download-only">Ready for the show</span></span></li>
       </ol>
     </div>
   </header>
@@ -31,7 +31,8 @@
       <label class="field event-field">
         <span>Event name</span>
         <input id="event" type="text" placeholder="e.g. Dance Showcase 2026" autocomplete="off">
-        <small>Goes at the start of every file name.</small>
+        <small class="hint">Goes at the start of every file name.</small>
+        <small class="need" hidden>Type the name of the event first, e.g. Dance Showcase 2026.</small>
       </label>
 
       <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add audio files">
@@ -53,11 +54,11 @@
       </div>
       <div class="actions">
         <button id="clear-all" class="btn ghost" type="button">Remove all</button>
-        <button id="zip-all" class="btn primary" type="button">Download all (.zip)</button>
+        <button id="zip-all" class="btn primary" type="button">Download all songs</button>
       </div>
     </section>
 
-    <details class="panel settings" id="settings">
+    <details class="panel settings" id="settings" hidden>
       <summary>Technician settings</summary>
       <p class="muted">These are already set up for the show. Only change them if you've been asked to.</p>
       <div class="grid">
@@ -81,23 +82,62 @@
       <ul>
         <li><strong>Checks quality.</strong> Flags low-quality downloads, distortion, a silent side, out-of-phase stereo and muffled recordings.</li>
         <li><strong>Trims silence</strong> from the start and end. Drag the handles on the waveform to start or end somewhere else; moving the end adds a fade-out.</li>
-        <li><strong>Levels the volume</strong> so every song plays at the same loudness (<span class="target-text"></span>), without peaks that could distort.</li>
-        <li><strong>Converts</strong> to a high-quality <span class="format-text"></span> file for QLab and <strong>names it</strong> Event-Group-Title.</li>
+        <li><strong>Evens out the volume</strong> so every song plays at the same level in the theatre, without distorting.</li>
+        <li><strong>Saves a top-quality copy</strong> for the sound desk and <strong>names it</strong> Event-Group-Song.</li>
       </ul>
-      <p class="muted">Everything happens in your browser, so your files are never uploaded by this page. Works best in a recent Chrome, Edge, Safari or Firefox.</p>
+      <p class="muted">Everything happens on your own laptop: nothing is uploaded until you choose to send it. Works in Safari or Chrome.</p>
     </details>
   </main>
 
-  <dialog id="send-dialog" class="dialog">
+  <dialog id="send-dialog" class="dialog send-dialog">
     <form method="dialog">
-      <h2>Send to <span class="recipient"></span></h2>
-      <ol>
-        <li>Your file <strong id="send-filename"></strong> <span id="send-state">is being prepared…</span></li>
-        <li>Open the upload page and add that file (it will be in your Downloads).</li>
+      <h2 tabindex="-1" autofocus>Send to <span class="recipient"></span></h2>
+      <ol class="send-steps">
+        <li class="step-save">
+          <span class="step-num">1</span>
+          <div>
+            <strong id="send-state">Saving your song…</strong>
+            <span class="file-chip" id="send-filename"></span>
+            <p class="safari-tip muted">If Safari asks “Do you want to allow downloads?”, click <b>Allow</b>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Click the green “Open upload page” button below.</strong>
+            <p class="muted">A OneDrive page opens in a new tab.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Click “Select files” and choose your song from Downloads.</strong>
+            <p class="muted">It's in the <b>Downloads</b> folder on the left of the window:</p>
+            <div class="finder" aria-hidden="true">
+              <div class="finder-bar"><i></i><i></i><i></i></div>
+              <div class="finder-body">
+                <div class="finder-side">
+                  <span class="finder-h">Favourites</span>
+                  <span>Recents</span><span>Applications</span><span>Desktop</span><span>Documents</span>
+                  <span class="on">⬇ Downloads</span>
+                </div>
+                <div class="finder-files"><span class="finder-file">♪ <span class="finder-name"></span></span></div>
+              </div>
+            </div>
+            <p class="muted">Shortcut: press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> to jump straight to Downloads.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <strong>Type your first and last name, then click “Upload”.</strong>
+            <p class="muted">Wait until OneDrive says it's done. That's it!</p>
+          </div>
+        </li>
       </ol>
       <div class="actions">
         <button class="btn ghost" value="cancel">Close</button>
-        <a id="send-link" class="btn primary" target="_blank" rel="noopener">Open upload page</a>
+        <a id="send-link" class="btn primary big" target="_blank" rel="noopener">Open upload page ↗</a>
       </div>
     </form>
   </dialog>
@@ -116,8 +156,8 @@
       <p class="error" hidden></p>
       <div class="card-body" hidden>
         <div class="names">
-          <label class="field"><span>Group / performer</span><input class="in-group" type="text" placeholder="e.g. Year 9 Jazz" autocomplete="off"></label>
-          <label class="field"><span>Track title</span><input class="in-title" type="text" autocomplete="off"></label>
+          <label class="field"><span>Group or performer</span><input class="in-group" type="text" placeholder="e.g. Year 9 Jazz" autocomplete="off"><small class="need" hidden>Type who is performing to this song.</small></label>
+          <label class="field"><span>Song title</span><input class="in-title" type="text" placeholder="e.g. Rise Up" autocomplete="off"><small class="need" hidden>Type the name of the song.</small></label>
         </div>
         <p class="out-name">Saves as <code></code></p>
 
@@ -126,13 +166,20 @@
         </div>
         <div class="trim-row">
           <button class="btn small play" type="button">▶ Play</button>
-          <button class="btn small ghost play-end" type="button" title="Play the last 10 seconds">Play ending</button>
-          <label class="time">Start <input class="in-start" type="text" inputmode="decimal"></label>
-          <label class="time">End <input class="in-end" type="text" inputmode="decimal"></label>
-          <label class="time">Fade in <input class="in-fadein" type="number" min="0" max="20" step="0.5"> s</label>
-          <label class="time">Fade out <input class="in-fadeout" type="number" min="0" max="30" step="0.5"> s</label>
-          <button class="btn small ghost reset-trim" type="button" title="Put the start and end back where they were detected">Reset</button>
-          <span class="length muted"></span>
+          <span class="trim-note muted">Silence at the start and end is cut off for you.</span>
+          <button class="btn small ghost adjust" type="button" aria-expanded="false">Adjust start or end</button>
+        </div>
+        <div class="trim-advanced" hidden>
+          <p class="muted">Drag the dark handles on the waveform, or type a time (minutes:seconds). Moving the end adds a fade-out.</p>
+          <div class="trim-row">
+            <button class="btn small ghost play-end" type="button" title="Play the last 10 seconds">Play ending</button>
+            <label class="time">Start <input class="in-start" type="text" inputmode="decimal"></label>
+            <label class="time">End <input class="in-end" type="text" inputmode="decimal"></label>
+            <label class="time">Fade in <input class="in-fadein" type="number" min="0" max="20" step="0.5"> s</label>
+            <label class="time">Fade out <input class="in-fadeout" type="number" min="0" max="30" step="0.5"> s</label>
+            <button class="btn small ghost reset-trim" type="button" title="Put the start and end back where they were detected">Undo my changes</button>
+            <span class="length muted"></span>
+          </div>
         </div>
 
         <details class="checks"><summary></summary><ul></ul></details>

@@ -20,7 +20,7 @@ Edit [`js/config.js`](js/config.js):
 - `recipientName`: the name on that button (e.g. "Mr Turner").
 - `defaults`: loudness target, peak ceiling, format, bit depth, sample rate, silence threshold and default fade lengths.
 
-Users can override the defaults under **Technician settings** (saved in their browser only).
+**Technician settings** are hidden from students and staff. To see and change them, open the page with `?tech` on the end of the address (for example `https://…/cue-ready-app/?tech`). Changes are saved in that browser only, and only apply when the page is opened with `?tech`; everyone else always gets the defaults above.
 
 ### Making a OneDrive "Request files" link 
 

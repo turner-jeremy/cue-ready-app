@@ -115,7 +115,7 @@ test('quality check flags a low-bitrate MP3 and out-of-phase stereo', () => {
   const R = L.map((x) => -x);
   const a = analyzeSource([L, R], FS, { codec: 'MP3' }, 96000 / 8 * (L.length / FS), -50);
   const labels = a.checks.map((c) => `${c.level}:${c.label}`);
-  assert.ok(labels.includes('bad:Low quality file'), labels.join(', '));
+  assert.ok(labels.includes('bad:Low-quality copy'), labels.join(', '));
   assert.ok(labels.includes('warn:Channels out of phase'), labels.join(', '));
 });
 

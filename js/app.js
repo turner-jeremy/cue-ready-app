@@ -8,8 +8,13 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const SETTINGS_KEY = 'cueready.settings.v1';
 
 // ---------- Settings ----------
+// Technician settings only appear (and only apply) when the page is opened with ?tech,
+// so a curious student can't change how everyone else's files come out on their laptop.
+const TECH = new URLSearchParams(location.search).has('tech');
+$('#settings').hidden = !TECH;
 const settings = loadSettings();
 function loadSettings() {
+  if (!TECH) return { ...CONFIG.defaults };
   try {
     return { ...CONFIG.defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
   } catch {
@@ -185,10 +190,11 @@ function buildCard(item) {
   $('.send', el).hidden = !CONFIG.uploadUrl;
   // Without a send option, Download is the main action.
   if (!CONFIG.uploadUrl) $('.download', el).classList.add('primary');
-  $('.download', el).textContent = `Download ${settings.format.toUpperCase()}`;
+  $('.download', el).textContent = 'Download song';
 
-  $('.in-group', el).addEventListener('input', (e) => { item.group = e.target.value; updateOutputName(item); });
-  $('.in-title', el).addEventListener('input', (e) => { item.title = e.target.value; updateOutputName(item); });
+  $('.in-group', el).addEventListener('input', (e) => { item.group = e.target.value; markMissing($('.in-group', el), false); updateOutputName(item); });
+  $('.in-title', el).addEventListener('input', (e) => { item.title = e.target.value; markMissing($('.in-title', el), false); updateOutputName(item); });
+  $('.adjust', el).addEventListener('click', () => showAdjust(item, $('.trim-advanced', el).hidden));
   $('.remove', el).addEventListener('click', () => removeItem(item));
   $('.play', el).addEventListener('click', () => togglePlay(item, item.edit.start));
   $('.play-end', el).addEventListener('click', () => togglePlay(item, Math.max(item.edit.start, item.edit.end - 10), true));
@@ -255,7 +261,41 @@ function outputName(item) {
 function updateOutputName(item) {
   if (!item.el) return;
   $('.out-name code', item.el).textContent = outputName(item);
-  $('.download', item.el).textContent = `Download ${settings.format.toUpperCase()}`;
+}
+
+// ---------- Name checks ----------
+// Every file needs an event, a group and a title, so nothing arrives badly named.
+function markMissing(input, missing) {
+  input.closest('.field').classList.toggle('missing', missing);
+  input.setAttribute('aria-invalid', String(missing));
+  const need = $('.need', input.closest('.field'));
+  if (need) need.hidden = !missing;
+  const hint = $('.hint', input.closest('.field'));
+  if (hint) hint.hidden = missing;
+}
+/** Flags empty name fields on the given items; focuses the first. Returns true when all are filled. */
+function checkNames(list) {
+  const empty = [];
+  const ev = $('#event');
+  if (!ev.value.trim()) { markMissing(ev, true); empty.push(ev); }
+  for (const item of list) {
+    for (const sel of ['.in-group', '.in-title']) {
+      const input = $(sel, item.el);
+      if (!input.value.trim()) { markMissing(input, true); empty.push(input); }
+    }
+  }
+  if (empty.length) {
+    empty[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    empty[0].focus({ preventScroll: true });
+  }
+  return empty.length === 0;
+}
+
+function showAdjust(item, open) {
+  $('.trim-advanced', item.el).hidden = !open;
+  const btn = $('.adjust', item.el);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Hide' : 'Adjust start or end';
 }
 
 function renderAnalysis(item) {
@@ -265,13 +305,13 @@ function renderAnalysis(item) {
   const p = item.probe || {};
   $('.meta', el).textContent = [p.codec, fmtTime(a.duration), fmtSize(item.file.size)].filter(Boolean).join(' · ');
   const level = worstLevel(a.checks);
-  setBadge(item, level, { ok: 'Good to go', info: 'Good to go', warn: 'Check notes', bad: 'Problem found' }[level]);
+  setBadge(item, level, a.silent ? 'No sound' : { ok: 'Good to go', info: 'Good to go', warn: 'OK · see notes', bad: 'Low quality' }[level]);
 
   const problems = a.checks.filter((c) => c.level === 'warn' || c.level === 'bad');
   const summary = $('.checks summary', el);
   summary.textContent = problems.length
-    ? `${problems.length} thing${problems.length > 1 ? 's' : ''} to check`
-    : '✓ Quality checks passed';
+    ? `${problems.length} note${problems.length > 1 ? 's' : ''} about this song`
+    : '✓ Sound quality checked: all good';
   $('.checks', el).open = problems.length > 0;
   const ul = $('.checks ul', el);
   ul.replaceChildren(...[...a.checks]
@@ -303,6 +343,7 @@ function clampFades(item) {
 
 function setHandle(item, key, t) {
   const e = item.edit;
+  if (item.el && $('.trim-advanced', item.el).hidden) showAdjust(item, true);
   if (key === 'start') {
     e.start = Math.max(0, Math.min(t, e.end - MIN_LENGTH));
     const moved = e.start > item.auto.start + 0.05;
@@ -549,8 +590,10 @@ function render(item) {
       const out = { key, blob: new Blob([res.buffer], { type }), crc: res.crc, report: res.report };
       if (renderKey(item) === key) item.cache = out;
       const r = res.report;
-      $('.result', item.el).textContent =
-        `Ready: ${fmtTime(r.duration)} · ${r.outputLufs.toFixed(1)} LUFS · peak ${r.outputTruePeak.toFixed(1)} dBTP` +
+      const resultEl = $('.result', item.el);
+      resultEl.textContent = `✓ Ready (${fmtTime(r.duration)} long)`;
+      // The technical numbers are kept for the sound team: hover tooltip and the ZIP's report.
+      resultEl.title = `${r.outputLufs.toFixed(1)} LUFS · peak ${r.outputTruePeak.toFixed(1)} dBTP` +
         (r.limitingDb > 1 ? ` · limited ${r.limitingDb.toFixed(1)} dB` : '');
       return out;
     } catch (err) {
@@ -578,6 +621,7 @@ function saveBlob(blob, name) {
 }
 
 async function downloadItem(item) {
+  if (!checkNames([item])) return;
   const btn = $('.download', item.el);
   btn.disabled = true;
   try {
@@ -589,18 +633,25 @@ async function downloadItem(item) {
 }
 
 async function sendItem(item) {
+  if (!checkNames([item])) return;
   const dlg = $('#send-dialog');
   const name = outputName(item);
+  const step = $('.step-save', dlg);
   $('#send-filename').textContent = name;
-  $('#send-state').textContent = 'is being prepared…';
+  $('.finder-name', dlg).textContent = name;
+  $('#send-state').textContent = 'Saving your song to your Downloads folder…';
+  step.classList.remove('done', 'failed');
   $('#send-link').href = CONFIG.uploadUrl;
   dlg.showModal();
+  dlg.scrollTop = 0;
   try {
     const out = await render(item);
     saveBlob(out.blob, name);
-    $('#send-state').textContent = 'has been downloaded ✓';
+    $('#send-state').textContent = 'Your song is saved in your Downloads folder.';
+    step.classList.add('done');
   } catch (err) {
-    $('#send-state').textContent = `couldn't be prepared: ${err.message}`;
+    $('#send-state').textContent = `Sorry, the song couldn't be saved: ${err.message}`;
+    step.classList.add('failed');
   }
 }
 
@@ -608,12 +659,12 @@ async function sendItem(item) {
 function updateBatchBar() {
   const bar = $('#batch-bar');
   bar.hidden = items.length < 2;
-  $('#batch-count').textContent = `${items.length} files`;
+  $('#batch-count').textContent = `${items.length} songs`;
   const ready = items.filter((i) => i.analysis);
   const flagged = ready.filter((i) => ['warn', 'bad'].includes(worstLevel(i.analysis.checks))).length;
   $('#batch-status').textContent = ready.length < items.length
     ? ` · checking ${items.length - ready.length}…`
-    : flagged ? ` · ${flagged} need${flagged === 1 ? 's' : ''} a look` : ' · all passed checks';
+    : flagged ? ` · ${flagged} with notes` : ' · all good';
 }
 
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -622,6 +673,7 @@ $('#zip-all').addEventListener('click', async () => {
   const btn = $('#zip-all');
   btn.disabled = true;
   const usable = items.filter((i) => i.analysis && !i.analysis.silent);
+  if (!checkNames(usable)) { btn.disabled = false; return; }
   const names = uniqueNames(usable.map(outputName));
   const files = [];
   const rows = [['File', 'Group', 'Title', 'Original file', 'Length', 'Original LUFS', 'Output LUFS', 'True peak dBTP', 'Limiting dB', 'Notes']];
@@ -655,7 +707,7 @@ $('#clear-all').addEventListener('click', () => {
 });
 
 // ---------- Inputs ----------
-$('#event').addEventListener('input', () => items.forEach(updateOutputName));
+$('#event').addEventListener('input', () => { markMissing($('#event'), false); items.forEach(updateOutputName); });
 const drop = $('#drop');
 const input = $('#file-input');
 drop.addEventListener('click', () => input.click());
