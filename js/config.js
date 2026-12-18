@@ -1,7 +1,7 @@
 // Site-wide settings. Edit these, commit, and the live site updates.
 export const CONFIG = {
   // OneDrive "Request files" link. Leave empty to hide the "Send to" button.
-  uploadUrl: '',
+  uploadUrl: 'https://plcperth-my.sharepoint.com/:f:/r/personal/jeremy_turner_plc_wa_edu_au/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fjeremy%5Fturner%5Fplc%5Fwa%5Fedu%5Fau%2FDocuments%2FCue%20Ready%20Uploads&share=cgqSxmqSrjEoSoDLD4bG3vBpEgUDfg5PJD1jD%2DV2y8MJM3qJ1w',
   // Name shown on the send button: "Send to Mr Turner".
   recipientName: 'Mr Turner',
 
