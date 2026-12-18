@@ -1,3 +1,9 @@
+# Moved: this app is now Reel
+
+The app now lives at **https://github.com/turner-jeremy/reel** and is published at **https://turner-jeremy.github.io/reel/**. This repository's page only forwards visitors there (keeping `?tech`). The code below is the last version from before the move.
+
+---
+
 # Reel
 
 PLC Perth's music prep tool, named for the Scottish dance (and a reel of tape). It was first built as "Cue Ready".
