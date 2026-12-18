@@ -5,45 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cue Ready</title>
   <meta name="description" content="Check, trim and level show music so it's ready for QLab.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8102e'/><path d='M7 16h3l2-6 3 12 3-9 2 3h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='gc' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237b5fd0'/><stop offset='1' stop-color='%231ba3d6'/></linearGradient><clipPath id='gcc'><path d='M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z'/></clipPath></defs><rect width='32' height='32' rx='8' fill='url(%23gc)'/><g transform='translate(4.96 4.66) scale(0.92)'><g fill='%23fff' clip-path='url(%23gcc)'><rect x='1.00' y='0' width='1.35' height='24'/><rect x='3.10' y='0' width='1.35' height='24'/><rect x='5.20' y='0' width='1.35' height='24'/><rect x='7.30' y='0' width='1.35' height='24'/><rect x='9.40' y='0' width='1.35' height='24'/><rect x='11.50' y='0' width='1.35' height='24'/><rect x='13.60' y='0' width='1.35' height='24'/><rect x='15.70' y='0' width='1.35' height='24'/><rect x='17.80' y='0' width='1.35' height='24'/><rect x='19.90' y='0' width='1.35' height='24'/><rect x='22.00' y='0' width='1.35' height='24'/></g></g></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="site-header">
+  <header class="hero">
     <div class="wrap">
-      <h1><span class="logo" aria-hidden="true"></span>Cue Ready</h1>
-      <p class="tagline">Get your performance music show-ready: checked, trimmed, levelled and named.</p>
+      <div class="brand">
+        <svg class="logo" role="img" aria-label="Cue Ready logo: a thumbs-up made of audio waveform strips" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b5fd0"/><stop offset="1" stop-color="#1ba3d6"/></linearGradient><clipPath id="lgc"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></clipPath></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><g transform="translate(4.96 4.66) scale(0.92)"><g fill="#fff" clip-path="url(#lgc)"><rect x="1.00" y="0" width="1.35" height="24"/><rect x="3.10" y="0" width="1.35" height="24"/><rect x="5.20" y="0" width="1.35" height="24"/><rect x="7.30" y="0" width="1.35" height="24"/><rect x="9.40" y="0" width="1.35" height="24"/><rect x="11.50" y="0" width="1.35" height="24"/><rect x="13.60" y="0" width="1.35" height="24"/><rect x="15.70" y="0" width="1.35" height="24"/><rect x="17.80" y="0" width="1.35" height="24"/><rect x="19.90" y="0" width="1.35" height="24"/><rect x="22.00" y="0" width="1.35" height="24"/></g></g></svg>
+        <span class="wordmark">Cue Ready</span>
+      </div>
+      <h1>Show-ready music,<br><span class="hl">without the fuss.</span></h1>
+      <p class="tagline">Checked, trimmed, levelled and named for the performance. Your files never leave your device.</p>
+      <ol class="steps" aria-label="How it works">
+        <li><span class="num">1</span><span><strong>Add your music</strong>MP3, M4A, WAV, AIFF, FLAC or a video</span></li>
+        <li><span class="num">2</span><span><strong>Name it &amp; trim it</strong>Check where it starts and ends</span></li>
+        <li><span class="num">3</span><span><strong>Download<span class="send-only"> or send</span></strong>Ready for QLab or any player<span class="send-only">, or straight to <span class="recipient"></span></span></span></li>
+      </ol>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="panel steps" aria-label="How it works">
-      <ol>
-        <li><strong>Add your music.</strong> MP3, M4A, WAV, AIFF, FLAC or even a video.</li>
-        <li><strong>Fill in the names</strong> and check the start and end points.</li>
-        <li><strong>Download</strong> the finished file<span class="send-only"> or <strong>send it to <span class="recipient"></span></strong></span>.</li>
-      </ol>
-    </section>
-
-    <section class="panel">
+    <section class="upload">
       <label class="field event-field">
-        <span>Event name <small>(used in the file name)</small></span>
+        <span>Event name</span>
         <input id="event" type="text" placeholder="e.g. Dance Showcase 2026" autocomplete="off">
+        <small>Goes at the start of every file name.</small>
       </label>
 
       <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add audio files">
         <input id="file-input" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac,.ogg,.opus,.mp4,.mov" hidden>
         <div class="drop-inner">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <p><strong>Drop audio files here</strong> or <span class="link">choose files</span></p>
-          <p class="muted">Add one song or a whole batch. Files stay on your device. Nothing is uploaded.</p>
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <p class="drop-title">Drop your music here</p>
+          <p class="muted">or <span class="link">browse your files</span>. One song or a whole show's worth.</p>
         </div>
       </div>
     </section>
 
     <section id="list" class="list" aria-live="polite"></section>
 
-    <section id="batch-bar" class="panel batch-bar" hidden>
+    <section id="batch-bar" class="batch-bar" hidden>
       <div>
         <strong id="batch-count"></strong>
         <span id="batch-status" class="muted"></span>
@@ -143,8 +145,8 @@
     </article>
   </template>
 
-  <footer class="wrap site-footer muted">
-    Cue Ready · loudness measured to ITU-R BS.1770 / EBU R128
+  <footer class="site-footer">
+    <div class="wrap">Cue Ready · loudness measured to ITU-R BS.1770 / EBU R128 · Fonts: Big Shoulders Display &amp; Atkinson Hyperlegible (SIL Open Font License)</div>
   </footer>
 
   <script type="module" src="js/app.js"></script>

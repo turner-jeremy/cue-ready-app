@@ -183,6 +183,8 @@ function buildCard(item) {
   $('.in-title', el).value = item.title;
   $('.send', el).textContent = `Send to ${CONFIG.recipientName}`;
   $('.send', el).hidden = !CONFIG.uploadUrl;
+  // Without a send option, Download is the main action.
+  if (!CONFIG.uploadUrl) $('.download', el).classList.add('primary');
   $('.download', el).textContent = `Download ${settings.format.toUpperCase()}`;
 
   $('.in-group', el).addEventListener('input', (e) => { item.group = e.target.value; updateOutputName(item); });
@@ -229,6 +231,8 @@ function setBadge(item, level, text) {
   const b = $('.badge', item.el);
   b.className = `badge ${level || ''}`;
   b.textContent = text;
+  item.el.classList.remove('status-ok', 'status-info', 'status-warn', 'status-bad');
+  if (level) item.el.classList.add(`status-${level}`);
 }
 function showProgress(item, fraction) {
   const p = $('.progress', item.el);
@@ -374,9 +378,8 @@ function drawWave(item) {
   if (canvas.height !== h) canvas.height = h;
   const ctx = canvas.getContext('2d');
   const css = getComputedStyle(document.documentElement);
-  const colWave = css.getPropertyValue('--wave').trim();
-  const colOff = css.getPropertyValue('--wave-off').trim();
-  const accent = css.getPropertyValue('--accent').trim();
+  const v = (name) => css.getPropertyValue(name).trim();
+  const colWave = v('--wave'), colOff = v('--wave-off'), handle = v('--handle');
   ctx.clearRect(0, 0, w, h);
   const dur = item.duration;
   const { start, end, fadeIn, fadeOut } = item.edit;
@@ -386,47 +389,57 @@ function drawWave(item) {
   // Gentle curve so quiet intros are still visible without flattening loud parts.
   let peak = 0;
   for (let i = 0; i < wave.length; i++) if (wave[i] > peak) peak = wave[i];
-  const scale = (v) => (peak > 0 ? Math.pow(v / peak, 0.6) : 0);
-  for (let x = 0; x < w; x++) {
-    const b0 = Math.floor((x / w) * wave.length), b1 = Math.max(b0 + 1, Math.floor(((x + 1) / w) * wave.length));
+  const scale = (x) => (peak > 0 ? Math.pow(x / peak, 0.6) : 0);
+  // Kept audio: purple at the peaks, cerulean through the middle.
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, handle);
+  grad.addColorStop(0.5, colWave);
+  grad.addColorStop(1, handle);
+  // Slim bars with gaps.
+  const barW = 2 * dpr, step = 3 * dpr;
+  for (let x = 0; x < w; x += step) {
+    const b0 = Math.floor((x / w) * wave.length);
+    const b1 = Math.max(b0 + 1, Math.floor(((x + step) / w) * wave.length));
     let m = 0;
-    for (let b = b0; b < b1 && b < wave.length; b++) if (wave[b] > m) m = wave[b];
-    const t = (x / w) * dur;
-    let gain = 1;
-    if (t < start || t > end) gain = 1;
-    else if (fadeIn > 0 && t < start + fadeIn) gain = (t - start) / fadeIn;
-    else if (fadeOut > 0 && t > end - fadeOut) gain = (end - t) / fadeOut;
+    for (let k = b0; k < b1 && k < wave.length; k++) if (wave[k] > m) m = wave[k];
+    const t = ((x + barW / 2) / w) * dur;
     const inside = t >= start && t <= end;
-    const hh = scale(m) * (mid - 4) * (inside ? Math.max(0.02, gain) : 1);
-    ctx.fillStyle = inside ? colWave : colOff;
-    ctx.fillRect(x, mid - hh, 1, Math.max(1, hh * 2));
+    let gain = 1;
+    if (inside && fadeIn > 0 && t < start + fadeIn) gain = (t - start) / fadeIn;
+    else if (inside && fadeOut > 0 && t > end - fadeOut) gain = (end - t) / fadeOut;
+    const hh = Math.max(dpr, scale(m) * (mid - 6 * dpr) * (inside ? Math.max(0.03, gain) : 1));
+    ctx.fillStyle = inside ? grad : colOff;
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, mid - hh, barW, hh * 2, dpr); ctx.fill(); }
+    else ctx.fillRect(x, mid - hh, barW, hh * 2);
   }
   // Dim trimmed areas
-  ctx.fillStyle = 'rgba(245,244,241,0.55)';
+  ctx.fillStyle = v('--dim');
   ctx.fillRect(0, 0, xOf(start), h);
   ctx.fillRect(xOf(end), 0, w - xOf(end), h);
   // Fade guide lines
-  ctx.strokeStyle = accent;
+  ctx.strokeStyle = handle;
   ctx.lineWidth = 1.5 * dpr;
-  ctx.globalAlpha = 0.7;
+  ctx.setLineDash([4 * dpr, 4 * dpr]);
   if (fadeIn > 0) { ctx.beginPath(); ctx.moveTo(xOf(start), h); ctx.lineTo(xOf(start + fadeIn), 0); ctx.stroke(); }
   if (fadeOut > 0) { ctx.beginPath(); ctx.moveTo(xOf(end - fadeOut), 0); ctx.lineTo(xOf(end), h); ctx.stroke(); }
-  ctx.globalAlpha = 1;
-  // Handles
+  ctx.setLineDash([]);
+  // Handles: a line with a rounded grip tab.
   for (const t of [start, end]) {
     const x = Math.round(xOf(t));
-    ctx.fillStyle = accent;
+    ctx.fillStyle = handle;
     ctx.fillRect(x - dpr, 0, 2 * dpr, h);
+    const gw = 12 * dpr, gh = 26 * dpr, gy = mid - gh / 2;
     ctx.beginPath();
-    const s = 7 * dpr;
-    ctx.roundRect ? ctx.roundRect(x - s, 0, 2 * s, 3 * s, 3 * dpr) : ctx.rect(x - s, 0, 2 * s, 3 * s);
+    ctx.roundRect ? ctx.roundRect(x - gw / 2, gy, gw, gh, 6 * dpr) : ctx.rect(x - gw / 2, gy, gw, gh);
     ctx.fill();
+    ctx.fillStyle = '#fff';
+    for (const dy of [-4, 0, 4]) ctx.fillRect(x - 3 * dpr, mid + dy * dpr - dpr / 2, 6 * dpr, dpr);
   }
   // Playhead
   if (player.item === item && player.audio && !player.audio.paused) {
     const x = xOf(player.audio.currentTime);
-    ctx.fillStyle = '#1d6fd8';
-    ctx.fillRect(x - dpr / 2, 0, dpr, h);
+    ctx.fillStyle = v('--playhead');
+    ctx.fillRect(x - dpr, 0, 2 * dpr, h);
   }
 }
 
