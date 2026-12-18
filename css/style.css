@@ -94,7 +94,7 @@ strong { font-weight: 700; }
 /* Logo: reversed lockup, top left; clear zone of half the crest height is kept by the margin below */
 .plc-logo { display: block; height: 72px; width: auto; margin: 0 0 40px; }
 .app-title { display: flex; align-items: center; gap: 14px; margin: 0 0 6px; }
-.app-title .logo { width: 58px; height: 58px; flex: none; }
+.app-title .logo { width: 68px; height: 68px; flex: none; }
 .hero h1 {
   margin: 0;
   font-weight: 500;
