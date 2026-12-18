@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cue Ready</title>
+  <meta name="description" content="Check, trim and level show music so it's ready for QLab.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8102e'/><path d='M7 16h3l2-6 3 12 3-9 2 3h5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1><span class="logo" aria-hidden="true"></span>Cue Ready</h1>
+      <p class="tagline">Get your performance music show-ready: checked, trimmed, levelled and named.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel steps" aria-label="How it works">
+      <ol>
+        <li><strong>Add your music.</strong> MP3, M4A, WAV, AIFF, FLAC or even a video.</li>
+        <li><strong>Fill in the names</strong> and check the start and end points.</li>
+        <li><strong>Download</strong> the finished file<span class="send-only"> or <strong>send it to <span class="recipient"></span></strong></span>.</li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <label class="field event-field">
+        <span>Event name <small>(used in the file name)</small></span>
+        <input id="event" type="text" placeholder="e.g. Dance Showcase 2026" autocomplete="off">
+      </label>
+
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add audio files">
+        <input id="file-input" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac,.ogg,.opus,.mp4,.mov" hidden>
+        <div class="drop-inner">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p><strong>Drop audio files here</strong> or <span class="link">choose files</span></p>
+          <p class="muted">Add one song or a whole batch. Files stay on your device. Nothing is uploaded.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="list" class="list" aria-live="polite"></section>
+
+    <section id="batch-bar" class="panel batch-bar" hidden>
+      <div>
+        <strong id="batch-count"></strong>
+        <span id="batch-status" class="muted"></span>
+      </div>
+      <div class="actions">
+        <button id="clear-all" class="btn ghost" type="button">Remove all</button>
+        <button id="zip-all" class="btn primary" type="button">Download all (.zip)</button>
+      </div>
+    </section>
+
+    <details class="panel settings" id="settings">
+      <summary>Technician settings</summary>
+      <p class="muted">These are already set up for the show. Only change them if you've been asked to.</p>
+      <div class="grid">
+        <label class="field"><span>Loudness target (LUFS)</span><input type="number" step="0.5" min="-36" max="-6" data-setting="targetLufs"></label>
+        <label class="field"><span>True-peak ceiling (dBTP)</span><input type="number" step="0.1" min="-6" max="0" data-setting="ceilingDbtp"></label>
+        <label class="field"><span>Format</span>
+          <select data-setting="format"><option value="wav">WAV</option><option value="aiff">AIFF</option></select></label>
+        <label class="field"><span>Bit depth</span>
+          <select data-setting="bitDepth"><option value="24">24-bit</option><option value="16">16-bit</option></select></label>
+        <label class="field"><span>Sample rate</span>
+          <select data-setting="sampleRate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
+        <label class="field"><span>Silence threshold (dBFS)</span><input type="number" step="1" min="-80" max="-20" data-setting="silenceDb"></label>
+        <label class="field"><span>Fade-out when end is moved (s)</span><input type="number" step="0.5" min="0" max="20" data-setting="manualFadeOut"></label>
+        <label class="field"><span>Fade-in when start is moved (s)</span><input type="number" step="0.1" min="0" max="10" data-setting="manualFadeIn"></label>
+      </div>
+      <button id="reset-settings" class="btn ghost small" type="button">Restore defaults</button>
+    </details>
+
+    <details class="panel help">
+      <summary>What does Cue Ready do to my file?</summary>
+      <ul>
+        <li><strong>Checks quality.</strong> Flags low-quality downloads, distortion, a silent side, out-of-phase stereo and muffled recordings.</li>
+        <li><strong>Trims silence</strong> from the start and end. Drag the handles on the waveform to start or end somewhere else; moving the end adds a fade-out.</li>
+        <li><strong>Levels the volume</strong> so every song plays at the same loudness (<span class="target-text"></span>), without peaks that could distort.</li>
+        <li><strong>Converts</strong> to a high-quality <span class="format-text"></span> file for QLab and <strong>names it</strong> Event-Group-Title.</li>
+      </ul>
+      <p class="muted">Everything happens in your browser, so your files are never uploaded by this page. Works best in a recent Chrome, Edge, Safari or Firefox.</p>
+    </details>
+  </main>
+
+  <dialog id="send-dialog" class="dialog">
+    <form method="dialog">
+      <h2>Send to <span class="recipient"></span></h2>
+      <ol>
+        <li>Your file <strong id="send-filename"></strong> <span id="send-state">is being prepared…</span></li>
+        <li>Open the upload page and add that file (it will be in your Downloads).</li>
+      </ol>
+      <div class="actions">
+        <button class="btn ghost" value="cancel">Close</button>
+        <a id="send-link" class="btn primary" target="_blank" rel="noopener">Open upload page</a>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="card-template">
+    <article class="card">
+      <header class="card-head">
+        <span class="badge">Checking…</span>
+        <div class="card-title">
+          <h2 class="orig-name"></h2>
+          <p class="meta muted"></p>
+        </div>
+        <button class="icon-btn remove" type="button" aria-label="Remove file" title="Remove">×</button>
+      </header>
+      <div class="progress" hidden><div class="bar"></div></div>
+      <p class="error" hidden></p>
+      <div class="card-body" hidden>
+        <div class="names">
+          <label class="field"><span>Group / performer</span><input class="in-group" type="text" placeholder="e.g. Year 9 Jazz" autocomplete="off"></label>
+          <label class="field"><span>Track title</span><input class="in-title" type="text" autocomplete="off"></label>
+        </div>
+        <p class="out-name">Saves as <code></code></p>
+
+        <div class="wave-wrap">
+          <canvas class="wave" height="120" aria-label="Waveform. Drag the handles to change the start and end."></canvas>
+        </div>
+        <div class="trim-row">
+          <button class="btn small play" type="button">▶ Play</button>
+          <button class="btn small ghost play-end" type="button" title="Play the last 10 seconds">Play ending</button>
+          <label class="time">Start <input class="in-start" type="text" inputmode="decimal"></label>
+          <label class="time">End <input class="in-end" type="text" inputmode="decimal"></label>
+          <label class="time">Fade in <input class="in-fadein" type="number" min="0" max="20" step="0.5"> s</label>
+          <label class="time">Fade out <input class="in-fadeout" type="number" min="0" max="30" step="0.5"> s</label>
+          <button class="btn small ghost reset-trim" type="button" title="Put the start and end back where they were detected">Reset</button>
+          <span class="length muted"></span>
+        </div>
+
+        <details class="checks"><summary></summary><ul></ul></details>
+
+        <div class="card-actions">
+          <p class="result muted"></p>
+          <button class="btn download" type="button">Download</button>
+          <button class="btn primary send" type="button" hidden></button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <footer class="wrap site-footer muted">
+    Cue Ready · loudness measured to ITU-R BS.1770 / EBU R128
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
